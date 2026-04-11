@@ -1,0 +1,4 @@
+[submodule "CodeGen"]
+	path = CodeGen
+	url = https://hokku.online/hq/neohokku_codegen.git
+	branch = main

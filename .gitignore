@@ -1,0 +1,14 @@
+# Build output
+Build/
+Install/
+Conan/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+CMakeUserPresets.json
+
+# Generated output
+codegen_debug_output.txt
