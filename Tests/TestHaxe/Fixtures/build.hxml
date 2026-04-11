@@ -1,0 +1,5 @@
+-cp .
+-D analyzer-optimize
+--dce no
+-main Script
+-hl Script.hl

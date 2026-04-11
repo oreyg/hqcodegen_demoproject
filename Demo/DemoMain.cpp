@@ -5,7 +5,6 @@
  * Uses the real codegen templates that generate ForceLink/ExportSymbols.
  */
 
-#define HQ_DEMO_PRIVATE_API
 #include "HQDemo.h"
 #include "DemoTypes.h"
 #include "DemoEnum.h"

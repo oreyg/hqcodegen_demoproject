@@ -2,3 +2,6 @@
 	path = CodeGen
 	url = https://hokku.online/hq/neohokku_codegen.git
 	branch = main
+[submodule "Vendor/Git/hashlink"]
+	path = Vendor/Git/hashlink
+	url = https://hokku.online/hq/hashlink.git

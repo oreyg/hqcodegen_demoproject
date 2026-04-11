@@ -4,13 +4,15 @@
 
 cmake_minimum_required(VERSION 3.28)
 
-project(HQCodeGenDemo VERSION 1.0 LANGUAGES CXX)
+project(HQCodeGenDemo VERSION 1.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD   23)
 
-option(HQ_BUILD_DEMO  "Build the demo application" ON)
-option(HQ_BUILD_TESTS "Build the test suite" ON)
+option(HQ_BUILD_DEMO        "Build the demo application" ON)
+option(HQ_BUILD_LIB_TESTS   "Build Introspect library tests" ON)
+option(HQ_BUILD_EXE_TESTS   "Build CodeGen integration tests" ON)
+option(HQ_BUILD_HAXE_TESTS  "Build HashLink binding tests (requires hashlink submodule)" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/Vendor/CMake")
 
@@ -30,7 +32,7 @@ endif()
 find_package(CLI11 REQUIRED)
 find_package(inja REQUIRED)
 
-if(HQ_BUILD_TESTS)
+if(HQ_BUILD_LIB_TESTS OR HQ_BUILD_EXE_TESTS OR HQ_BUILD_HAXE_TESTS)
     find_package(doctest REQUIRED)
 endif()
 
@@ -67,34 +69,7 @@ endif()
 
 # ---- Tests ----
 
-if(HQ_BUILD_TESTS)
+if(HQ_BUILD_LIB_TESTS OR HQ_BUILD_EXE_TESTS OR HQ_BUILD_HAXE_TESTS)
     enable_testing()
-
-    function(add_codegen_test TEST_NAME PLUGIN_NAME)
-        set(TEST_DIR          "${CMAKE_CURRENT_SOURCE_DIR}/Tests/${TEST_NAME}")
-        set(TEST_FIXTURE_DIR  "${TEST_DIR}/Fixtures")
-        set(TEST_TEMPLATE_DIR "${TEST_DIR}/Templates")
-        set(TEST_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/Generated_${TEST_NAME}")
-
-        add_executable(${TEST_NAME} "${TEST_DIR}/TestMain.cpp")
-        target_include_directories(${TEST_NAME} PRIVATE "${TEST_FIXTURE_DIR}")
-        target_link_libraries(${TEST_NAME} PRIVATE HokkuIntrospect doctest::doctest)
-
-        hq_codegen_target(
-            TARGET       ${TEST_NAME}
-            MODULE       ${PLUGIN_NAME}
-            INPUT        "${TEST_FIXTURE_DIR}"
-            OUTPUT       "${TEST_GENERATED_DIR}"
-            TEMPLATE_DIR "${TEST_TEMPLATE_DIR}"
-        )
-
-        # Tests also compile the HXL output
-        target_sources(${TEST_NAME} PRIVATE "${TEST_GENERATED_DIR}/HQ${PLUGIN_NAME}_HL.cpp")
-
-        add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
-    endfunction()
-
-    add_codegen_test(TestA Sample)
-    add_codegen_test(TestB Conflict)
-    add_codegen_test(TestC Inherit)
+    add_subdirectory(Tests)
 endif()
