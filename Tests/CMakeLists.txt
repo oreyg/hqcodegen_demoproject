@@ -28,7 +28,19 @@ function(hq_codegen_test)
         target_sources(${HQ_NAME} PRIVATE "${_generated_dir}/HQ${HQ_MODULE}_HL.cpp")
     endif()
 
+    hq_copy_introspect_dll(${HQ_NAME})
     add_test(NAME ${HQ_NAME} COMMAND ${HQ_NAME})
+endfunction()
+
+# Copy HokkuIntrospect DLL next to a test target (no-op for static builds)
+function(hq_copy_introspect_dll TARGET_NAME)
+    if(HQ_INTROSPECT_SHARED)
+        add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_FILE:HokkuIntrospect>
+                $<TARGET_FILE_DIR:${TARGET_NAME}>
+        )
+    endif()
 endfunction()
 
 # ---- Introspect library tests (no CodeGen needed) ----
@@ -36,6 +48,7 @@ endfunction()
 if(HQ_BUILD_LIB_TESTS)
     add_executable(TestLib "${CMAKE_CURRENT_SOURCE_DIR}/TestLib/TestMain.cpp")
     target_link_libraries(TestLib PRIVATE HokkuIntrospect doctest::doctest)
+    hq_copy_introspect_dll(TestLib)
     add_test(NAME TestLib COMMAND TestLib)
 endif()
 
