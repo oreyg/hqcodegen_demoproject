@@ -71,3 +71,17 @@ std::vector<FieldInfo> GetReflectedFields_{{module}}()
 ## endfor
     return result;
 }
+
+std::vector<ConflictInfo> GetReflectedConflicts_{{module}}()
+{
+    std::vector<ConflictInfo> result;
+## for conflict in conflicts
+    {
+        ConflictInfo info;
+        info.fullname = "{{conflict.fullname}}";
+        info.message  = "{{conflict.message}}";
+        result.push_back(std::move(info));
+    }
+## endfor
+    return result;
+}

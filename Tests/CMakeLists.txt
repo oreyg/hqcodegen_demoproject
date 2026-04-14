@@ -4,12 +4,12 @@
 
 # Helper: create a CodeGen test from a test directory
 function(hq_codegen_test)
-    cmake_parse_arguments(HQ "" "NAME;MODULE;DIR" "LINKS" ${ARGN})
+    cmake_parse_arguments(HQ "" "NAME;MODULE;DIR;COMPILE_COMMANDS" "LINKS;SOURCES" ${ARGN})
 
     set(_fixture_dir   "${HQ_DIR}/Fixtures")
     set(_generated_dir "${CMAKE_CURRENT_BINARY_DIR}/Generated_${HQ_NAME}")
 
-    add_executable(${HQ_NAME} "${HQ_DIR}/TestMain.cpp")
+    add_executable(${HQ_NAME} "${HQ_DIR}/TestMain.cpp" ${HQ_SOURCES})
     target_include_directories(${HQ_NAME} PRIVATE "${_fixture_dir}")
     target_link_libraries(${HQ_NAME} PRIVATE HokkuIntrospect ${HQ_LINKS})
 
@@ -21,6 +21,9 @@ function(hq_codegen_test)
     )
     if(IS_DIRECTORY "${HQ_DIR}/Templates")
         list(APPEND _codegen_args TEMPLATE_DIR "${HQ_DIR}/Templates")
+    endif()
+    if(HQ_COMPILE_COMMANDS)
+        list(APPEND _codegen_args COMPILE_COMMANDS "${HQ_COMPILE_COMMANDS}")
     endif()
     hq_codegen_target(${_codegen_args})
 
@@ -59,6 +62,18 @@ if(HQ_BUILD_EXE_TESTS)
     hq_codegen_test(NAME TestB         MODULE Conflict DIR "${CMAKE_CURRENT_SOURCE_DIR}/TestB"         LINKS doctest::doctest)
     hq_codegen_test(NAME TestC         MODULE Inherit  DIR "${CMAKE_CURRENT_SOURCE_DIR}/TestC"         LINKS doctest::doctest)
     hq_codegen_test(NAME TestTemplates MODULE Sample   DIR "${CMAKE_CURRENT_SOURCE_DIR}/TestTemplates" LINKS doctest::doctest)
+
+    # compile_commands.json test — verifies full parsing with include expansion
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+    set(_cc_fixture "${CMAKE_CURRENT_SOURCE_DIR}/TestCompileCommands/Fixtures")
+    hq_codegen_test(
+        NAME             TestCompileCommands
+        MODULE           Sample
+        DIR              "${CMAKE_CURRENT_SOURCE_DIR}/TestCompileCommands"
+        LINKS            doctest::doctest
+        SOURCES          "${_cc_fixture}/CompileDB.cpp" "${_cc_fixture}/CompileDB2.cpp"
+        COMPILE_COMMANDS "${CMAKE_BINARY_DIR}"
+    )
 endif()
 
 # ---- HashLink binding tests ----

@@ -177,3 +177,9 @@ TEST_CASE("reflected function bindings are detected")
         CHECK(getX->params.empty());
     }
 }
+
+TEST_CASE("no conflicts in valid reflection")
+{
+    auto conflicts = GetReflectedConflicts_Sample();
+    CHECK(conflicts.empty());
+}
