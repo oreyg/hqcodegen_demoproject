@@ -72,6 +72,28 @@ std::vector<FieldInfo> GetReflectedFields_{{module}}()
     return result;
 }
 
+std::vector<AttributeInfo> GetReflectedAttributes_{{module}}()
+{
+    std::vector<AttributeInfo> result;
+## for class in classes
+## if existsIn(class, "define_reflect")
+## for field in class.fields
+## for attr in field.attributes
+    {
+        AttributeInfo info;
+        info.class_name = "{{class.fullname}}";
+        info.field_name = "{{field.name}}";
+        info.attr_name  = "{{attr.attr_name}}";
+        info.attr_args  = "{{attr.attr_args}}";
+        result.push_back(std::move(info));
+    }
+## endfor
+## endfor
+## endif
+## endfor
+    return result;
+}
+
 std::vector<ConflictInfo> GetReflectedConflicts_{{module}}()
 {
     std::vector<ConflictInfo> result;

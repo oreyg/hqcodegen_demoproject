@@ -13,7 +13,7 @@
 TEST_CASE("reflected classes are detected")
 {
     auto classes = GetReflectedClasses_Sample();
-    REQUIRE(classes.size() == 8);
+    REQUIRE(classes.size() == 9);
 
     auto find = [&](const std::string& name) -> const ClassInfo*
     {
@@ -182,4 +182,45 @@ TEST_CASE("no conflicts in valid reflection")
 {
     auto conflicts = GetReflectedConflicts_Sample();
     CHECK(conflicts.empty());
+}
+
+TEST_CASE("custom attributes on [[Reflect]] fields")
+{
+    auto attrs = GetReflectedAttributes_Sample();
+
+    auto find = [&](const std::string& className, const std::string& fieldName, const std::string& attrName) -> const AttributeInfo*
+    {
+        auto it = std::find_if(attrs.begin(), attrs.end(),
+            [&](const AttributeInfo& a) {
+                return a.class_name == className && a.field_name == fieldName && a.attr_name == attrName;
+            });
+        return it != attrs.end() ? &(*it) : nullptr;
+    };
+
+    SUBCASE("Range attribute on opacity")
+    {
+        auto* attr = find("sample::FSlider", "opacity", "Range");
+        REQUIRE(attr != nullptr);
+        CHECK(attr->attr_args == "0.0f, 1.0f");
+    }
+
+    SUBCASE("DisplayName attribute on speed")
+    {
+        auto* attr = find("sample::FSlider", "speed", "DisplayName");
+        REQUIRE(attr != nullptr);
+        CHECK(attr->attr_args == "\"Movement Speed\"");
+    }
+
+    SUBCASE("Range attribute on speed")
+    {
+        auto* attr = find("sample::FSlider", "speed", "Range");
+        REQUIRE(attr != nullptr);
+        CHECK(attr->attr_args == "0.0f, 100.0f");
+    }
+
+    SUBCASE("plain field has no custom attributes")
+    {
+        auto* attr = find("sample::FSlider", "plain", "Range");
+        CHECK(attr == nullptr);
+    }
 }

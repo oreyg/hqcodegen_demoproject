@@ -143,4 +143,15 @@ namespace sample
 
     HQFUNCTION(Distance, Midpoint)
 
+    // Tests: HQCLASS + [[Reflect]] with custom attributes
+    //  - custom attribute parsing: name-only, with args, multiple attrs
+    struct FSlider
+    {
+        HQCLASS
+
+        [[Reflect, Range(0.0f, 1.0f)]] float opacity = 1.0f;
+        [[Reflect, DisplayName("Movement Speed"), Range(0.0f, 100.0f)]] float speed = 10.0f;
+        [[Reflect]] float plain = 0.0f;
+    };
+
 } // namespace sample
