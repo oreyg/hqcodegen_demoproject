@@ -1,7 +1,7 @@
 [submodule "CodeGen"]
 	path = CodeGen
-	url = https://hokku.online/hq/neohokku_codegen.git
+	url = https://github.com/oreyg/hqcodegen.git
 	branch = main
 [submodule "Vendor/Git/hashlink"]
 	path = Vendor/Git/hashlink
-	url = https://hokku.online/hq/hashlink.git
+	url = https://github.com/HaxeFoundation/hashlink.git
